@@ -60,6 +60,207 @@ iii) Perform object detection with labels in an image using the MobileNet-SSD pr
 - Step 11: Display the detected object labels using `cv2.putText()`.
 - Step 12: Display the final object detection result using `plt.imshow()`.
 
+## Program:
+Done By : SHARAN KUMAR G
+Reg No : 212224230260
+```
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+
+# I) ROI Segmentation in an Image using Bitwise AND
+
+image = cv2.imread('smple.jpeg')
+image_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+
+plt.imshow(image_rgb)
+plt.title("Original Image")
+plt.axis('on')
+plt.show()
+
+# Define the coordinates for the Region of Interest (ROI)
+# (startY:endY, startX:endX)
+roi = image[100:420, 200:550]
+
+# Create a blank mask of the same size as the original image
+mask = np.zeros_like(image)
+
+# Place the ROI on the mask
+mask[100:420, 200:550] = roi
+
+# Perform bitwise AND operation
+segmented_roi = cv2.bitwise_and(image, mask)
+
+# Display the segmented ROI
+segmented_roi_rgb = cv2.cvtColor(segmented_roi, cv2.COLOR_BGR2RGB)
+plt.imshow(segmented_roi_rgb)
+plt.title("Segmented ROI")
+plt.axis('off')
+plt.show()
+
+
+# II) Handwriting Detection in an Image
+
+image = cv2.imread('smple.jpeg')
+image_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+
+plt.imshow(image_rgb)
+plt.title("Original Image")
+plt.axis('off')
+plt.show()
+
+# Convert the image to grayscale
+gray_image = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+
+# Apply Gaussian blur to reduce noise
+blurred_image = cv2.GaussianBlur(gray_image, (5, 5), 0)
+
+# Apply Canny edge detection
+edges = cv2.Canny(blurred_image, 50, 150)
+
+plt.imshow(edges, cmap='gray')
+plt.title("Canny Edge Detection")
+plt.axis('off')
+plt.show()
+
+# Find contours in the edged image
+contours, _ = cv2.findContours(
+    edges, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE
+)
+
+# Filter contours based on area and draw bounding boxes
+result_image = image.copy()
+
+for contour in contours:
+    if cv2.contourArea(contour) > 50:
+        x, y, w, h = cv2.boundingRect(contour)
+        cv2.rectangle(
+            result_image, (x, y), (x + w, y + h), (0, 255, 0), 2
+        )
+
+# Display handwriting detection result
+plt.imshow(cv2.cvtColor(result_image, cv2.COLOR_BGR2RGB))
+plt.title("Handwriting Detection")
+plt.axis('off')
+plt.show()
+
+
+# III) Object Detection with Labels using MobileNet-SSD
+
+config_file = 'deploy.prototxt'
+weights = 'mobilenet_iter_73000.caffemodel'
+
+# Load the pretrained MobileNet-SSD model
+net = cv2.dnn.readNet(weights, config_file)
+
+# Define class labels
+class_labels = {
+    0: 'background',
+    1: 'aeroplane',
+    2: 'bicycle',
+    3: 'bird',
+    4: 'boat',
+    5: 'bottle',
+    6: 'bus',
+    7: 'car',
+    8: 'cat',
+    9: 'chair',
+    10: 'cow',
+    11: 'diningtable',
+    12: 'dog',
+    13: 'horse',
+    14: 'motorbike',
+    15: 'person',
+    16: 'pottedplant',
+    17: 'sheep',
+    18: 'sofa',
+    19: 'train',
+    20: 'tvmonitor'
+}
+
+# Read the image
+image = cv2.imread('smple.jpeg')
+(h, w) = image.shape[:2]
+
+# Convert image to RGB for displaying with Matplotlib
+image_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+
+# Create a blob for DNN processing
+blob = cv2.dnn.blobFromImage(
+    image, 0.007843, (300, 300), 127.5
+)
+
+# Set the model input and perform detection
+net.setInput(blob)
+detections = net.forward()
+
+# Process detections
+for i in range(detections.shape[2]):
+    confidence = detections[0, 0, i, 2]
+
+    if confidence > 0.5:
+        index = int(detections[0, 0, i, 1])
+        label = class_labels[index]
+
+        box = detections[0, 0, i, 3:7] * np.array([w, h, w, h])
+        (startX, startY, endX, endY) = box.astype("int")
+
+        # Draw rectangles and labels
+        cv2.rectangle(
+            image_rgb,
+            (startX, startY),
+            (endX, endY),
+            (0, 255, 0),
+            2
+        )
+
+        cv2.putText(
+            image_rgb,
+            label,
+            (startX, startY - 10),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.5,
+            (255, 0, 0),
+            2
+        )
+
+# Display object detection result
+plt.imshow(image_rgb)
+plt.title("Object Detection with MobileNet-SSD")
+plt.axis("off")
+plt.show()
+```
+
+## Output : 
+
+### ROI Segmentation in an Image using Bitwise AND
+
+#### Orginal Image 
+<img width="562" height="541" alt="image" src="https://github.com/user-attachments/assets/ad8ff76d-5b31-4063-8f6e-074db2fcce0e" />
+
+#### Segmented ROI
+<img width="493" height="517" alt="image" src="https://github.com/user-attachments/assets/7b5612da-09fb-4dbe-89e2-8d592a118ce7" />
+
+### Handwriting Detection in an Image
+
+#### Orginal Image
+<img width="488" height="513" alt="image" src="https://github.com/user-attachments/assets/e82e792b-33d4-44d7-a609-b5793789d67c" />
+
+#### Canny Edge Detection
+<img width="491" height="517" alt="image" src="https://github.com/user-attachments/assets/aac8ac61-4d74-4bfa-9f0c-a65128077002" />
+
+#### Handwriting Detection
+<img width="496" height="510" alt="image" src="https://github.com/user-attachments/assets/618fd4d5-5116-4893-93b6-8c48e5e09867" />
+
+
+### Object Detection with Labels in an Image using MobileNet-SSD
+
+
+<img width="487" height="520" alt="image" src="https://github.com/user-attachments/assets/45ac6a5f-3bc4-4cc1-892d-c8427da28ebd" />
+
+
+
 ## Result
 
 Thus, ROI segmentation using Bitwise AND, handwriting detection using Canny Edge Detection and Contours, and object detection with labels using the MobileNet-SSD pretrained DNN model were successfully performed using OpenCV and Matplotlib.
